@@ -1,7 +1,8 @@
 #!/bin/bash
-# claude-codex-sessions - spawn three tmux sessions: a Claude session, a
-# Codex session, and a separate Claude session for cross-review. All three
-# share one timestamp so a batch is easy to spot and tear down together.
+# tui - spawn four tmux sessions: a Claude session, a Codex session, a
+# separate Claude session for cross-review, and an agy (Antigravity) session.
+# All four share one timestamp so a batch is easy to spot and tear down
+# together.
 
 set -euo pipefail
 
@@ -10,6 +11,7 @@ timestamp="$(date +%Y%m%d-%H%M%S)"
 claude_session="claude-vibistic-${timestamp}"
 codex_session="codex-vibistic-${timestamp}"
 review_session="claude-x-review-${timestamp}"
+agy_session="agy-vibistic-${timestamp}"
 
 tmux new-session -d -s "$claude_session"
 tmux send-keys -t "$claude_session" "claude" Enter
@@ -20,10 +22,14 @@ tmux send-keys -t "$codex_session" "codex" Enter
 tmux new-session -d -s "$review_session"
 tmux send-keys -t "$review_session" "claude" Enter
 
+tmux new-session -d -s "$agy_session"
+tmux send-keys -t "$agy_session" "agy --dangerously-skip-permissions" Enter
+
 echo "Started tmux sessions:"
 echo "  $claude_session"
 echo "  $codex_session"
 echo "  $review_session"
+echo "  $agy_session"
 echo
 if [ -n "${TMUX:-}" ]; then
   echo "Switch to one with: tmux switch-client -t <name>"
